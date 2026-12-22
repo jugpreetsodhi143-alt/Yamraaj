@@ -1,41 +1,14 @@
 package com.yamraaj.app;
-
-import android.app.Activity;
-import android.os.Bundle;
-import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.view.Gravity;
-import android.view.View;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-import android.widget.Toast;
-
-public class MainActivity extends Activity {
-  private int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + 0.5f); }
-  private GradientDrawable shape(int color, int stroke, int radius) {
-    GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(radius));
-    if (stroke != 0) d.setStroke(dp(1), stroke); return d;
-  }
-  @Override public void onCreate(Bundle state) {
-    super.onCreate(state);
-    getWindow().setStatusBarColor(Color.rgb(8,12,18)); getWindow().setNavigationBarColor(Color.BLACK);
-    LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
-    root.setGravity(Gravity.CENTER); root.setPadding(dp(28), dp(24), dp(28), dp(24));
-    root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xff080d14,0xff05080d}));
-    LinearLayout panel = new LinearLayout(this); panel.setOrientation(LinearLayout.VERTICAL); panel.setGravity(Gravity.CENTER_HORIZONTAL);
-    panel.setPadding(dp(24),dp(42),dp(24),dp(34)); panel.setBackground(shape(0xff0d141e,0xff65300e,28));
-    TextView mark = new TextView(this); mark.setText("Y"); mark.setTextColor(0xffff7900); mark.setTextSize(66); mark.setTypeface(Typeface.DEFAULT_BOLD); mark.setGravity(Gravity.CENTER);
-    TextView title = new TextView(this); title.setText("YAMRAAJ"); title.setTextColor(Color.WHITE); title.setTextSize(34); title.setTypeface(Typeface.DEFAULT_BOLD); title.setGravity(Gravity.CENTER); title.setPadding(0,dp(12),0,dp(8));
-    TextView sub = new TextView(this); sub.setText("SECURE ACCESS"); sub.setTextColor(0xffaab4c1); sub.setTextSize(13); sub.setTypeface(Typeface.DEFAULT_BOLD); sub.setPadding(0,0,0,dp(34));
-    EditText key = new EditText(this); key.setSingleLine(true); key.setHint("Enter your access key"); key.setHintTextColor(0xff8993a1); key.setTextColor(Color.WHITE); key.setTextSize(16); key.setPadding(dp(18),0,dp(18),0); key.setBackground(shape(0xff0b121b,0xff65300e,24));
-    LinearLayout.LayoutParams field = new LinearLayout.LayoutParams(-1,dp(64)); field.bottomMargin=dp(20);
-    Button login = new Button(this); login.setText("LOGIN"); login.setTextColor(Color.WHITE); login.setTextSize(16); login.setTypeface(Typeface.DEFAULT_BOLD); login.setBackground(shape(0xffff7900,0,40));
-    login.setOnClickListener(v -> Toast.makeText(this,"Authentication is not configured yet. The original Beat Loader key/server was not recovered.",Toast.LENGTH_LONG).show());
-    TextView note = new TextView(this); note.setText("YAMRAAJ • ACCESS PORTAL\nRestored interface preview — authentication pending"); note.setTextColor(0xff778392); note.setTextSize(11); note.setGravity(Gravity.CENTER); note.setPadding(0,dp(26),0,0);
-    panel.addView(mark); panel.addView(title); panel.addView(sub); panel.addView(key,field); panel.addView(login,new LinearLayout.LayoutParams(-1,dp(64))); panel.addView(note);
-    root.addView(panel,new LinearLayout.LayoutParams(-1,-2)); setContentView(root);
-  }
-}
+import android.app.Activity;import android.os.Bundle;import android.graphics.Color;import android.graphics.Typeface;import android.graphics.drawable.GradientDrawable;import android.view.Gravity;import android.view.View;import android.widget.*;
+public class MainActivity extends Activity{
+int bg=0xff080d14,panel=0xff111a26,orange=0xffff7900,muted=0xff9aa8b8;LinearLayout root,body,nav;String game="BGMI",region="India";int page=0;
+int dp(float n){return(int)(n*getResources().getDisplayMetrics().density+.5f);}GradientDrawable shape(int c,int s,int r){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(dp(r));if(s!=0)d.setStroke(dp(1),s);return d;}
+TextView label(String t,int z,int c,boolean b){TextView v=new TextView(this);v.setText(t);v.setTextSize(z);v.setTextColor(c);if(b)v.setTypeface(Typeface.DEFAULT,Typeface.BOLD);return v;}LinearLayout col(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}void pad(View v,int n){v.setPadding(dp(n),dp(n),dp(n),dp(n));}
+TextView btn(String t,Runnable r){TextView v=label(t,14,Color.WHITE,true);v.setGravity(Gravity.CENTER);v.setBackground(shape(orange,0,16));pad(v,16);v.setOnClickListener(w->r.run());return v;}
+void heading(String t){TextView h=label(t,20,Color.WHITE,true);h.setPadding(0,dp(8),0,dp(14));body.addView(h);}
+void card(String t,String d){LinearLayout c=col();c.setBackground(shape(panel,0xff263344,18));pad(c,16);c.addView(label(t,16,Color.WHITE,true));TextView x=label(d,12,muted,false);x.setPadding(0,dp(7),0,0);c.addView(x);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(12);body.addView(c,p);}
+void select(String title,String[] items,String selected,java.util.function.Consumer<String> change){LinearLayout c=col();c.setBackground(shape(panel,0xff263344,16));pad(c,14);c.addView(label(title,13,muted,true));Spinner s=new Spinner(this);s.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,items));int i=java.util.Arrays.asList(items).indexOf(selected);if(i>=0)s.setSelection(i);s.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onNothingSelected(AdapterView<?>a){}public void onItemSelected(AdapterView<?>a,View v,int p,long id){change.accept(items[p]);}});c.addView(s);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(12);body.addView(c,p);}
+void toggle(String t,String d){LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);r.setBackground(shape(panel,0xff263344,14));pad(r,14);LinearLayout a=col();a.addView(label(t,14,Color.WHITE,true));a.addView(label(d,11,muted,false));r.addView(a,new LinearLayout.LayoutParams(0,-2,1));r.addView(new Switch(this));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(10);body.addView(r,p);}
+void init(){root=col();root.setBackgroundColor(bg);TextView t=label("YAMRAAJ",22,Color.WHITE,true);t.setPadding(dp(20),dp(22),dp(20),dp(4));root.addView(t);TextView s=label("BEAT LOADER • REBUILT INTERFACE",10,orange,true);s.setPadding(dp(20),0,dp(20),dp(14));root.addView(s);ScrollView sc=new ScrollView(this);body=col();body.setPadding(dp(18),dp(8),dp(18),dp(24));sc.addView(body);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));nav=new LinearLayout(this);nav.setBackgroundColor(0xff0d141e);String[] tabs={"HOME","LOADER","SETTINGS"};for(int i=0;i<3;i++){final int n=i;TextView b=label(tabs[i],12,Color.WHITE,true);b.setGravity(Gravity.CENTER);b.setPadding(0,dp(18),0,dp(18));b.setOnClickListener(v->{page=n;render();});nav.addView(b,new LinearLayout.LayoutParams(0,-2,1));}root.addView(nav);setContentView(root);render();}
+void render(){body.removeAllViews();if(page==0){heading("Welcome back");card("SERVICE STATUS","OFFLINE — original authentication service unavailable.");heading("Choose your game");select("GAME",new String[]{"BGMI","BGMI Lite"},game,v->game=v);select("REGION",new String[]{"India","Global","Korea","Taiwan"},region,v->region=v);body.addView(btn("OPEN LOADER",()->{page=1;render();}));}else if(page==1){heading("Premium Loader");card("SELECTED GAME",game+" • "+region);card("CONNECTION","Offline. New authenticated service not configured.");card("TIME LEFT","Not available — no active account session.");body.addView(btn("RETRY CONNECTION",()->Toast.makeText(this,"YAMRAAJ service endpoint is not configured.",Toast.LENGTH_LONG).show()));TextView n=label("Interface preview only. No game injection or modification is included.",12,muted,false);n.setPadding(0,dp(16),0,0);body.addView(n);}else{heading("Control panel");card("Interface preferences","These settings affect this app's display only.");toggle("Floating panel","Show in-app quick panel");toggle("Compact mode","Use condensed interface");toggle("Notifications","Allow status notifications");card("ABOUT","YAMRAAJ • Version 1.0");}}
+@Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(0xff05080d);init();}}
